@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RADIO DIAL — Spin Through World Radio</title>
+<meta name="description" content="Spin the dial through real live radio stations from around the world. Static between stations, just like a real receiver.">
+<meta name="theme-color" content="#171310">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--brass:#c9a45c;--brass2:#8a6d35;--cream:#f3e5c3;--ink:#171310;--glow:#ffb84d}
+html,body{margin:0;padding:0;background:radial-gradient(120% 90% at 50% 0%,#33261a 0%,#1d150f 55%,#100c09 100%);color:var(--cream);font-family:Georgia,'Times New Roman',serif;min-height:100%}
+body{padding:14px 12px 40px}
+.wrap{max-width:860px;margin:0 auto}
+h1{margin:6px 0 2px;text-align:center;font-size:clamp(30px,7vw,52px);letter-spacing:.22em;font-weight:700;color:var(--cream);text-shadow:0 2px 0 #000,0 0 26px rgba(255,184,77,.25)}
+.tag{text-align:center;margin:0 0 16px;font-style:italic;color:#c9b48a;font-size:15px}
+.cabinet{background:linear-gradient(160deg,#5a3d22,#3d2812 45%,#2b1b0c);border:3px solid #1c1107;border-radius:22px;padding:16px 16px 18px;box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -14px 30px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.6)}
+.face{background:linear-gradient(180deg,#241a10,#191008);border:2px solid var(--brass2);border-radius:16px;padding:14px 14px 12px;box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+.readout{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.freq{font-family:'Courier New',monospace;font-size:clamp(34px,9vw,54px);font-weight:700;color:var(--glow);text-shadow:0 0 14px rgba(255,150,40,.75);line-height:1;min-width:3.4em}
+.freq small{font-size:.38em;color:#e8c98f}
+.now{flex:1;min-width:170px}
+.now .name{font-size:clamp(19px,5vw,27px);font-weight:700;color:#fff3d6;line-height:1.15}
+.now .meta{color:#c9b48a;font-size:14px;margin-top:3px}
+.lamps{display:flex;gap:8px;align-items:center;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.12em;color:#8f7a55}
+.lamp{width:10px;height:10px;border-radius:50%;background:#3a2c18;border:1px solid #000;display:inline-block;vertical-align:-1px;margin-right:4px}
+.lamp.on{background:#ffcf6e;box-shadow:0 0 10px #ffb84d}
+.lamp.lock.on{background:#8fe388;box-shadow:0 0 10px #57c84f}
+.meter{display:flex;gap:3px;align-items:flex-end;height:20px}
+.meter i{width:6px;background:#3a2c18;border-radius:2px;display:block}
+.meter i.on{background:linear-gradient(180deg,#ffd98a,#ff9d2e);box-shadow:0 0 6px rgba(255,160,50,.7)}
+.dialglass{position:relative;margin-top:14px;height:118px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#3a2410,#59371a 40%,#6e451f 55%,#40260f);border:2px solid #120a04;box-shadow:inset 0 0 34px rgba(0,0,0,.75),inset 0 10px 18px rgba(255,200,110,.18);cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.dialglass:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.14) 9px 10px)}
+.tick{position:absolute;bottom:26px;width:2px;background:rgba(255,236,190,.85);transform:translateX(-1px)}
+.tick.major{height:30px}.tick.minor{height:16px;opacity:.55}
+.ticklab{position:absolute;bottom:4px;transform:translateX(-50%);font-family:'Courier New',monospace;font-size:11px;color:#ffe9bb;text-shadow:0 1px 2px #000}
+.stick{position:absolute;top:10px;width:3px;height:26px;background:#ffd98a;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px rgba(255,190,90,.8)}
+.stick.fav{background:#ff7d6b;box-shadow:0 0 8px rgba(255,110,90,.9)}
+.needle{position:absolute;top:0;bottom:0;width:3px;background:#ff4b33;box-shadow:0 0 10px rgba(255,70,40,.95),0 0 3px #fff;transform:translateX(-50%);z-index:3}
+.needle:after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:10px solid #ff4b33}
+.hint{text-align:center;color:#a98f61;font-size:13px;font-style:italic;margin:8px 0 0}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+.btn{font-family:inherit;font-weight:700;letter-spacing:.06em;color:#2b1c08;background:linear-gradient(180deg,#e8cd8f,#c9a45c 55%,#a37f3d);border:2px solid #120a04;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #120a04,0 8px 16px rgba(0,0,0,.45)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #120a04}
+.btn.small{padding:10px 12px;font-size:14px}
+.btn.power.on{background:linear-gradient(180deg,#ffe1a1,#ffb84d 55%,#e08a1e)}
+.knobwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.knob{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d9a0,#c9a45c 45%,#7d5f2c 78%,#4d3a18);border:3px solid #120a04;box-shadow:0 10px 22px rgba(0,0,0,.6),inset 0 -8px 16px rgba(0,0,0,.45);position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.knob:active{cursor:grabbing}
+.knob:before{content:"";position:absolute;inset:12px;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.22) 0 4deg,transparent 4deg 10deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.knob .pointer{position:absolute;left:50%;top:6px;width:6px;height:30px;margin-left:-3px;background:#3a1408;border-radius:3px;box-shadow:0 0 4px rgba(0,0,0,.6)}
+.knoblab{font-family:'Courier New',monospace;font-size:11px;letter-spacing:.25em;color:#c9b48a}
+.vol{display:flex;flex-direction:column;gap:6px;min-width:130px}
+.vol label{font-family:'Courier New',monospace;font-size:11px;letter-spacing:.25em;color:#c9b48a}
+input[type=range]{width:140px;accent-color:#ffb84d;height:28px}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 12px}
+.chip{font-family:inherit;background:#2a1d10;color:#e8d5a8;border:1.5px solid var(--brass2);border-radius:999px;padding:8px 15px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--brass);color:#241606;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{text-align:left;font-family:inherit;background:linear-gradient(180deg,#2e2012,#211507);border:1.5px solid #57401f;border-radius:14px;padding:12px 14px;color:var(--cream);cursor:pointer;display:flex;gap:12px;align-items:center;width:100%}
+.card:hover{border-color:var(--brass)}
+.card.live{border-color:#ffb84d;box-shadow:0 0 0 1px #ffb84d,0 0 18px rgba(255,160,50,.35)}
+.card .cf{font-family:'Courier New',monospace;font-weight:700;color:var(--glow);font-size:19px;min-width:52px}
+.card .cn{font-weight:700;font-size:16.5px;color:#fff3d6;line-height:1.2}
+.card .cm{font-size:13px;color:#bfa87c;margin-top:2px}
+.card .star{margin-left:auto;font-size:20px;color:#6e5836;background:none;border:none;cursor:pointer;padding:4px}
+.card .star.on{color:#ffcf6e}
+footer{text-align:center;color:#8f7a55;font-size:13px;margin-top:26px;line-height:1.6}
+footer a{color:#c9b48a}
+.status{text-align:center;min-height:22px;color:#ffd98a;font-style:italic;margin-top:10px;font-size:15px}
+@media(max-width:560px){.knob{width:104px;height:104px}.controls{justify-content:center}.dialglass{height:104px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>RADIO DIAL</h1>
+<p class="tag">Spin the dial. Real live stations from around the world — static and all.</p>
+
+<div class="cabinet">
+  <div class="face">
+    <div class="readout">
+      <div class="freq"><span id="freqNum">--.-</span> <small>MHz</small></div>
+      <div class="now">
+        <div class="name" id="stName">Press POWER to tune in</div>
+        <div class="meta" id="stMeta">Worldwide live radio, one dial</div>
+      </div>
+      <div>
+        <div class="lamps"><span><i class="lamp" id="lampPwr"></i>PWR</span><span><i class="lamp lock" id="lampLock"></i>LOCK</span></div>
+        <div class="meter" id="meter" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="dialglass" id="dial" aria-label="Frequency dial. Drag to tune.">
+      <div id="ticks"></div><div id="sticks"></div><div class="needle" id="needle"></div>
+    </div>
+    <p class="hint">Drag the glass or spin the knob — stations fade in through the static</p>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn power" id="powerBtn">⏻ POWER</button>
+    <div class="rowbtns">
+      <button class="btn small" id="prevBtn">⏮ SCAN</button>
+      <button class="btn small" id="nextBtn">SCAN ⏭</button>
+      <button class="btn small" id="favBtn">★ FAVORITE</button>
+      <button class="btn small" id="sleepBtn">🌙 SLEEP</button>
+    </div>
+    <div class="vol"><label>VOLUME</label><input type="range" id="vol" min="0" max="100" value="85"></div>
+    <div class="knobwrap"><div class="knob" id="knob" aria-label="Tuning knob. Drag in a circle to tune."><div class="pointer"></div></div><div class="knoblab">TUNING</div></div>
+  </div>
+</div>
+
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+
+<footer>
+  Every station streams live from its own official broadcast feed — all rights belong to the stations.<br>
+  Tip: Add to Home Screen for a full-screen radio. Keyboard: ← → tune, ↑ ↓ scan, space = power.
+</footer>
+</div>
+
+<audio id="player" preload="none" playsinline></audio>
+<script>
+const STATIONS = [{"f": 87.7, "n": "BBC World Service", "p": "London, UK", "g": "News", "r": "Europe", "u": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"}, {"f": 88.17, "n": "SomaFM Groove Salad", "p": "Internet", "g": "Chill", "r": "Internet", "u": "https://ice1.somafm.com/groovesalad-128-mp3"}, {"f": 88.64, "n": "5FM", "p": "South Africa", "g": "Pop", "r": "World", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/5FM_SC"}, {"f": 89.11, "n": "Classic FM", "p": "London, UK", "g": "Classical", "r": "Europe", "u": "https://media-ice.musicradio.com/ClassicFMMP3"}, {"f": 89.58, "n": "KEXP", "p": "Seattle, USA", "g": "Indie", "r": "North America", "u": "https://kexp.streamguys1.com/kexp160.aac"}, {"f": 90.05, "n": "Nightride FM", "p": "Finland", "g": "Synthwave", "r": "Internet", "u": "https://stream.nightride.fm/nightride.mp3"}, {"f": 90.52, "n": "NPO Radio 2", "p": "Netherlands", "g": "Pop", "r": "Europe", "u": "https://icecast.omroep.nl/radio2-bb-mp3"}, {"f": 90.99, "n": "WWOZ", "p": "New Orleans, USA", "g": "Jazz", "r": "North America", "u": "https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"}, {"f": 91.46, "n": "Antena 3", "p": "Portugal", "g": "Alt", "r": "Europe", "u": "https://radiocast.rtp.pt/antena380a.mp3"}, {"f": 91.93, "n": "Radio Paradise", "p": "USA", "g": "Eclectic", "r": "Internet", "u": "https://stream.radioparadise.com/mp3-192"}, {"f": 92.4, "n": "Heart London", "p": "London, UK", "g": "Pop", "r": "Europe", "u": "https://media-ice.musicradio.com/HeartLondonMP3"}, {"f": 92.87, "n": "CBN São Paulo", "p": "Brazil", "g": "News", "r": "World", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SP_SC"}, {"f": 93.34, "n": "FM4", "p": "Vienna, Austria", "g": "Alt", "r": "Europe", "u": "https://orf-live.ors-shoutcast.at/fm4-q2a"}, {"f": 93.81, "n": "WNYC 93.9", "p": "New York, USA", "g": "Talk", "r": "North America", "u": "https://fm939.wnyc.org/wnycfm-web"}, {"f": 94.28, "n": "SomaFM Secret Agent", "p": "Internet", "g": "Lounge", "r": "Internet", "u": "https://ice1.somafm.com/secretagent-128-mp3"}, {"f": 94.75, "n": "Deutschlandfunk", "p": "Germany", "g": "News", "r": "Europe", "u": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3"}, {"f": 95.22, "n": "Hot 97", "p": "New York, USA", "g": "Hip-Hop", "r": "North America", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac"}, {"f": 95.69, "n": "DR P3", "p": "Denmark", "g": "Pop", "r": "Europe", "u": "https://live-icy.dr.dk/A/A05H.mp3"}, {"f": 96.16, "n": "SomaFM Seven Inch Soul", "p": "Internet", "g": "Soul", "r": "Internet", "u": "https://ice1.somafm.com/7soul-128-mp3"}, {"f": 96.63, "n": "SAfm", "p": "South Africa", "g": "Talk", "r": "World", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAFM_SC"}, {"f": 97.1, "n": "Smooth London", "p": "London, UK", "g": "Easy Listening", "r": "Europe", "u": "https://media-ice.musicradio.com/SmoothLondonMP3"}, {"f": 97.57, "n": "WFMU", "p": "New Jersey, USA", "g": "Freeform", "r": "North America", "u": "https://stream0.wfmu.org/freeform-128k"}, {"f": 98.04, "n": "Radio Swiss Jazz", "p": "Switzerland", "g": "Jazz", "r": "Europe", "u": "https://stream.srg-ssr.ch/m/rsj/mp3_128"}, {"f": 98.51, "n": "Chillsynth FM", "p": "Finland", "g": "Chillwave", "r": "Internet", "u": "https://stream.nightride.fm/chillsynth.mp3"}, {"f": 98.98, "n": "CBC Radio One", "p": "Toronto, Canada", "g": "Talk", "r": "North America", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/CBLAFM_CBC.mp3"}, {"f": 99.45, "n": "Antena 1", "p": "Portugal", "g": "Pop", "r": "Europe", "u": "https://radiocast.rtp.pt/antena180a.mp3"}, {"f": 99.92, "n": "SomaFM Left Coast 70s", "p": "Internet", "g": "70s Rock", "r": "Internet", "u": "https://ice1.somafm.com/seventies-128-mp3"}, {"f": 100.39, "n": "W Radio", "p": "Mexico City, Mexico", "g": "Talk", "r": "North America", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIO_SC"}, {"f": 100.86, "n": "RAI Radio 2", "p": "Italy", "g": "Pop", "r": "Europe", "u": "https://icestreaming.rai.it/2.mp3"}, {"f": 101.33, "n": "Aspen 102.3", "p": "Buenos Aires, Argentina", "g": "Easy Listening", "r": "World", "u": "https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN_SC"}, {"f": 101.8, "n": "NPO 3FM", "p": "Netherlands", "g": "Pop", "r": "Europe", "u": "https://icecast.omroep.nl/3fm-bb-mp3"}, {"f": 102.27, "n": "WQXR", "p": "New York, USA", "g": "Classical", "r": "North America", "u": "https://stream.wqxr.org/wqxr-web"}, {"f": 102.74, "n": "SomaFM Sonic Universe", "p": "Internet", "g": "Jazz", "r": "Internet", "u": "https://ice1.somafm.com/sonicuniverse-128-mp3"}, {"f": 103.21, "n": "RNE Radio Nacional", "p": "Spain", "g": "Talk", "r": "Europe", "u": "https://dispatcher.rndfnk.com/crtve/rne1/main/mp3/high"}, {"f": 103.68, "n": "Capital London", "p": "London, UK", "g": "Pop", "r": "Europe", "u": "https://media-ice.musicradio.com/CapitalMP3"}, {"f": 104.15, "n": "WBEZ", "p": "Chicago, USA", "g": "Talk", "r": "North America", "u": "https://stream.wbez.org/wbez128.mp3"}, {"f": 104.62, "n": "SomaFM Illinois Street Lounge", "p": "Internet", "g": "Exotica", "r": "Internet", "u": "https://ice1.somafm.com/illstreet-128-mp3"}, {"f": 105.09, "n": "RTÉ 2FM", "p": "Ireland", "g": "Pop", "r": "Europe", "u": "https://icecast.rte.ie/2fm"}, {"f": 105.56, "n": "LBC", "p": "London, UK", "g": "Talk", "r": "Europe", "u": "https://media-ice.musicradio.com/LBCUK"}, {"f": 106.03, "n": "SomaFM Drone Zone", "p": "Internet", "g": "Ambient", "r": "Internet", "u": "https://ice1.somafm.com/dronezone-128-mp3"}, {"f": 106.5, "n": "RTÉ Radio 1", "p": "Ireland", "g": "Talk", "r": "Europe", "u": "https://icecast.rte.ie/radio1"}, {"f": 106.97, "n": "Radio Swiss Pop", "p": "Switzerland", "g": "Pop", "r": "Europe", "u": "https://stream.srg-ssr.ch/m/rsp/mp3_128"}, {"f": 107.44, "n": "DLF Kultur", "p": "Germany", "g": "Culture", "r": "Europe", "u": "https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3"}, {"f": 107.91, "n": "SomaFM DEF CON Radio", "p": "Internet", "g": "Electronic", "r": "Internet", "u": "https://ice1.somafm.com/defcon-128-mp3"}];
+const FMIN=87.5, FMAX=108.0;
+const $=id=>document.getElementById(id);
+const player=$('player');
+let freq=parseFloat(localStorage.getItem('rd_freq'))||93.9;
+let powered=false, loadedIdx=-1, userVol=(parseFloat(localStorage.getItem('rd_vol'))||0.85);
+let favs=new Set(JSON.parse(localStorage.getItem('rd_favs')||'[]'));
+let filter='All', sleepTimer=null, sleepMins=0, settleT=null, scanAnim=null;
+$('vol').value=Math.round(userVol*100);
+
+/* ---- static noise ---- */
+let AC=null, staticGain=null, staticFilter=null;
+function initAudio(){
+  if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.04*w)/1.04; d[i]=w*0.55+last*1.4; if(Math.random()<0.0006) d[i]+= (Math.random()<.5?-1:1)*0.9; }
+  const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+  staticFilter=AC.createBiquadFilter(); staticFilter.type='bandpass'; staticFilter.frequency.value=1800; staticFilter.Q.value=0.55;
+  staticGain=AC.createGain(); staticGain.gain.value=0;
+  src.connect(staticFilter).connect(staticGain).connect(AC.destination); src.start();
+}
+function setStatic(level){
+  if(!AC) return;
+  const t=AC.currentTime;
+  staticGain.gain.cancelScheduledValues(t);
+  staticGain.gain.setTargetAtTime(Math.min(0.30,level)*Math.min(1,userVol+0.15), t, 0.06);
+  staticFilter.frequency.setTargetAtTime(900+((freq-FMIN)/(FMAX-FMIN))*2600, t, 0.08);
+}
+
+/* ---- dial rendering ---- */
+const dial=$('dial');
+(function buildTicks(){
+  let h='';
+  for(let f=88;f<=108;f+=1){
+    const x=((f-FMIN)/(FMAX-FMIN))*100, major=f%2===0;
+    h+='<div class="tick '+(major?'major':'minor')+'" style="left:'+x+'%"></div>';
+    if(major) h+='<div class="ticklab" style="left:'+x+'%">'+f+'</div>';
+  }
+  $('ticks').innerHTML=h;
+})();
+function buildSticks(){
+  $('sticks').innerHTML=STATIONS.map((s,i)=>{
+    const x=((s.f-FMIN)/(FMAX-FMIN))*100;
+    return '<div class="stick'+(favs.has(i)?' fav':'')+'" style="left:'+x+'%" title="'+s.n+'"></div>';
+  }).join('');
+}
+const meter=$('meter');
+meter.innerHTML=[7,10,13,16,20].map(h=>'<i style="height:'+h+'px"></i>').join('');
+function setMeter(strength){ [...meter.children].forEach((el,i)=>el.classList.toggle('on', powered && strength> i/5)); }
+
+function nearest(){
+  let best=-1,bd=1e9;
+  STATIONS.forEach((s,i)=>{const d=Math.abs(s.f-freq); if(d<bd){bd=d;best=i;}});
+  return {i:best,d:bd};
+}
+let curIdx=-1;
+function render(){
+  $('freqNum').textContent=freq.toFixed(1);
+  $('needle').style.left=((freq-FMIN)/(FMAX-FMIN))*100+'%';
+  $('knob').style.transform='rotate('+(((freq-FMIN)/(FMAX-FMIN))*540-270)+'deg)';
+  const {i,d}=nearest();
+  const strength=Math.max(0,1-d/0.45);
+  setMeter(strength);
+  $('lampLock').classList.toggle('on', powered && d<0.13);
+  $('lampPwr').classList.toggle('on', powered);
+  if(!powered){ $('stName').textContent='Press POWER to tune in'; $('stMeta').textContent='Worldwide live radio, one dial'; }
+  else if(d<0.45){
+    const s=STATIONS[i];
+    $('stName').textContent=s.n;
+    $('stMeta').textContent=s.p+' · '+s.g+(d<0.13?' · locked in':' · coming through the static…');
+    curIdx=i;
+  } else {
+    $('stName').textContent='— between stations —';
+    $('stMeta').textContent='Keep spinning…';
+    curIdx=-1;
+  }
+  $('favBtn').textContent=(curIdx>=0&&favs.has(curIdx))?'★ FAVORITED':'☆ FAVORITE';
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('live', powered && +c.dataset.i===curIdx && d<0.45));
+  /* sound */
+  if(powered){
+    setStatic(d<0.13?0.004:Math.pow(Math.min(1,d/0.5),1.4)*0.26);
+    if(loadedIdx>=0){
+      const ld=Math.abs(STATIONS[loadedIdx].f-freq);
+      const v=Math.pow(Math.max(0,1-ld/0.45),1.5)*userVol;
+      try{ player.volume=Math.max(0,Math.min(1,v)); }catch(e){}
+    }
+  } else setStatic(0);
+  localStorage.setItem('rd_freq',freq.toFixed(2));
+}
+function tuneTo(f, animate){
+  f=Math.max(FMIN,Math.min(FMAX,f));
+  if(scanAnim) cancelAnimationFrame(scanAnim);
+  if(!animate){ freq=f; render(); scheduleLoad(); return; }
+  const from=freq, t0=performance.now(), dur=Math.min(1400,350+Math.abs(f-from)*110);
+  const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    freq=from+(f-from)*e; render();
+    if(k<1) scanAnim=requestAnimationFrame(step); else { freq=f; render(); scheduleLoad(60); } };
+  scanAnim=requestAnimationFrame(step);
+}
+function scheduleLoad(ms){
+  clearTimeout(settleT);
+  settleT=setTimeout(loadNearest, ms==null?280:ms);
+}
+function loadNearest(){
+  if(!powered) return;
+  const {i,d}=nearest();
+  if(d>0.5){ if(loadedIdx>=0){ player.pause(); } return; }
+  if(i===loadedIdx){ if(player.paused) player.play().catch(()=>{}); render(); return; }
+  loadedIdx=i;
+  const s=STATIONS[i];
+  $('status').textContent='Tuning in '+s.n+'…';
+  player.src=s.u; player.load();
+  const p=player.play(); if(p) p.catch(()=>{ $('status').textContent='Tap POWER again if the station does not start.'; });
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:s.p+' · '+s.g,album:'RADIO DIAL'});
+  }
+  render();
+}
+player.addEventListener('playing',()=>{ $('status').textContent=''; render(); });
+player.addEventListener('waiting',()=>{ if(powered) $('status').textContent='Buffering…'; });
+player.addEventListener('error',()=>{
+  if(!powered||loadedIdx<0) return;
+  const s=STATIONS[loadedIdx];
+  $('status').textContent=s.n+' signal lost — hit SCAN for the next station.';
+  loadedIdx=-1;
+});
+
+/* ---- power / scan / misc controls ---- */
+function setPower(on){
+  powered=on;
+  $('powerBtn').classList.toggle('on',on);
+  $('powerBtn').textContent=on?'⏻ ON':'⏻ POWER';
+  if(on){ initAudio(); loadNearest(); }
+  else { player.pause(); setStatic(0); $('status').textContent=''; }
+  render();
+}
+$('powerBtn').onclick=()=>setPower(!powered);
+function scan(dir){
+  if(!powered) setPower(true);
+  const sorted=[...STATIONS].sort((a,b)=>a.f-b.f);
+  let target=null;
+  if(dir>0) target=sorted.find(s=>s.f>freq+0.14)||sorted[0];
+  else target=[...sorted].reverse().find(s=>s.f<freq-0.14)||sorted[sorted.length-1];
+  tuneTo(target.f,true);
+}
+$('nextBtn').onclick=()=>scan(1);
+$('prevBtn').onclick=()=>scan(-1);
+$('favBtn').onclick=()=>{
+  if(curIdx<0){ $('status').textContent='Tune into a station first, then favorite it.'; return; }
+  favs.has(curIdx)?favs.delete(curIdx):favs.add(curIdx);
+  localStorage.setItem('rd_favs',JSON.stringify([...favs]));
+  buildSticks(); buildGrid(); render();
+};
+$('vol').oninput=e=>{ userVol=e.target.value/100; localStorage.setItem('rd_vol',userVol); render(); };
+$('sleepBtn').onclick=()=>{
+  const steps=[0,15,30,60];
+  sleepMins=steps[(steps.indexOf(sleepMins)+1)%steps.length];
+  clearTimeout(sleepTimer);
+  if(sleepMins){ sleepTimer=setTimeout(()=>{ setPower(false); sleepMins=0; $('sleepBtn').textContent='🌙 SLEEP'; },sleepMins*60000);
+    $('sleepBtn').textContent='🌙 '+sleepMins+'m'; $('status').textContent='Sleep timer: radio off in '+sleepMins+' minutes.';
+  } else { $('sleepBtn').textContent='🌙 SLEEP'; $('status').textContent='Sleep timer off.'; }
+};
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('nexttrack',()=>scan(1));
+  navigator.mediaSession.setActionHandler('previoustrack',()=>scan(-1));
+  navigator.mediaSession.setActionHandler('play',()=>setPower(true));
+  navigator.mediaSession.setActionHandler('pause',()=>setPower(false));
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') tuneTo(freq+0.1);
+  else if(e.key==='ArrowLeft') tuneTo(freq-0.1);
+  else if(e.key==='ArrowUp'){ e.preventDefault(); scan(1); }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); scan(-1); }
+  else if(e.key===' '){ e.preventDefault(); setPower(!powered); }
+});
+
+/* ---- drag the glass ---- */
+let dragging=false;
+function dialFreq(e){ const r=dial.getBoundingClientRect(); return FMIN+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(FMAX-FMIN); }
+dial.addEventListener('pointerdown',e=>{ dragging=true; dial.setPointerCapture(e.pointerId); if(!powered) setPower(true); tuneTo(dialFreq(e)); });
+dial.addEventListener('pointermove',e=>{ if(dragging) tuneTo(dialFreq(e)); });
+dial.addEventListener('pointerup',()=>{ dragging=false; scheduleLoad(80); });
+dial.addEventListener('wheel',e=>{ e.preventDefault(); if(!powered) setPower(true); tuneTo(freq+(e.deltaY>0?0.1:-0.1)); },{passive:false});
+
+/* ---- spin the knob ---- */
+const knob=$('knob'); let knobDrag=null;
+knob.addEventListener('pointerdown',e=>{
+  const r=knob.getBoundingClientRect();
+  knobDrag={a:Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),f:freq};
+  knob.setPointerCapture(e.pointerId); if(!powered) setPower(true);
+});
+knob.addEventListener('pointermove',e=>{
+  if(!knobDrag) return;
+  const r=knob.getBoundingClientRect();
+  const a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));
+  let da=a-knobDrag.a;
+  while(da>Math.PI)da-=2*Math.PI; while(da<-Math.PI)da+=2*Math.PI;
+  knobDrag.a=a;
+  tuneTo(freq+da/(2*Math.PI)*4.2); /* one full turn ≈ 4.2 MHz */
+});
+knob.addEventListener('pointerup',()=>{ knobDrag=null; scheduleLoad(80); });
+
+/* ---- station list ---- */
+const REGIONS=['All','★ Favorites','North America','Europe','World','Internet'];
+$('chips').innerHTML=REGIONS.map(r=>'<button class="chip'+(r===filter?' on':'')+'" data-r="'+r+'">'+r+'</button>').join('');
+$('chips').onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  filter=b.dataset.r;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
+  buildGrid();
+};
+function buildGrid(){
+  const list=STATIONS.map((s,i)=>({s,i})).filter(({s,i})=>
+    filter==='All' || (filter==='★ Favorites'&&favs.has(i)) || s.r===filter);
+  $('grid').innerHTML=list.length?list.map(({s,i})=>
+    '<button class="card" data-i="'+i+'"><span class="cf">'+s.f.toFixed(1)+'</span>'+
+    '<span><span class="cn">'+s.n+'</span><div class="cm">'+s.p+' · '+s.g+'</div></span>'+
+    '<span class="star'+(favs.has(i)?' on':'')+'" data-star="'+i+'">★</span></button>').join('')
+    :'<p style="text-align:center;color:#a98f61;font-style:italic;grid-column:1/-1">No favorites yet — tune in and hit ★ FAVORITE.</p>';
+}
+$('grid').onclick=e=>{
+  const star=e.target.closest('[data-star]');
+  if(star){ e.stopPropagation(); const i=+star.dataset.star;
+    favs.has(i)?favs.delete(i):favs.add(i);
+    localStorage.setItem('rd_favs',JSON.stringify([...favs])); buildSticks(); buildGrid(); render(); return; }
+  const card=e.target.closest('.card'); if(!card) return;
+  if(!powered) setPower(true);
+  tuneTo(STATIONS[+card.dataset.i].f,true);
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+buildSticks(); buildGrid(); render();
+</script>
+</body>
+</html>
